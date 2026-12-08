@@ -1,0 +1,43 @@
+THIRD-PARTY NOTICES — makerbot-z18-webcontrol
+================================================
+
+Everything authored for this project is Copyright (c) 2026 Charles KWON OhJun
+<charleskwonohjun@gmail.com> and released under the MIT License (see LICENSE),
+with the exceptions listed below.
+
+1. MakerBot Replicator Z18 firmware ("birdwing", "kaiten", "printerpanel")
+   Copyright (c) MakerBot Industries, LLC (an UltiMaker company). All rights
+   reserved. MakerBot, Replicator and Smart Extruder are trademarks of
+   MakerBot Industries, LLC. This project is not affiliated with, endorsed by
+   or supported by MakerBot or UltiMaker.
+
+   * No firmware binary, kernel, root filesystem or MakerBot source file is
+     redistributed in this repository. The firmware builder
+     (firmware/ssh/build_ssh_firmware.sh) operates on an image the user obtains
+     from MakerBot/UltiMaker.
+   * The following files are DERIVATIVE WORKS of MakerBot firmware files and
+     contain short excerpts of them. The excerpts remain the property of
+     MakerBot Industries, LLC and are NOT covered by the MIT license; only the
+     modifications are.
+       - firmware/ssh/mods/etc/init.d/S50sshd           (based on /etc/init.d/S50sshd)
+       - firmware/ssh/mods/etc/sshd_config.patch        (context from /etc/sshd_config)
+       - firmware/patches/kaiten-zhomeactivity-ignore-fine-home-failure.patch
+                                                        (context from kaiten/activities/zhomeactivity.py)
+   * Protocol names, RPC method names, settings keys, error numbers and file
+     formats documented in docs/ were obtained by observing the device and
+     reading its installed Python sources, for the purpose of interoperability
+     with hardware owned by the author.
+
+2. mbotmake — https://github.com/charely6/mbotmake
+   Copyright (c) the mbotmake authors. Licensed under GPL-3.0.
+   slicer/mbotmake-z18.patch modifies this program and is therefore licensed
+   under GPL-3.0, not MIT. mbotmake itself is not redistributed; the user
+   downloads it and applies the patch.
+
+3. OpenSSH — the stock sshd_config text quoted in
+   firmware/ssh/mods/etc/sshd_config.patch is Copyright (c) the OpenSSH
+   contributors (BSD license).
+
+4. OrcaSlicer profile JSON files (slicer/orca/) were written for this project
+   and follow OrcaSlicer's public preset schema; OrcaSlicer is Copyright (c)
+   its authors, AGPL-3.0, and is not included here.

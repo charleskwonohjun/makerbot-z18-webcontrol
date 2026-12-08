@@ -1,0 +1,35 @@
+Patch for MakerBot Replicator Z18 firmware 2.6.3.736 (birdwing / kaiten).
+
+The target file zhomeactivity.py and the unchanged context lines reproduced
+below are Copyright (c) MakerBot Industries, LLC. All rights reserved. They are
+quoted only to the extent needed to locate the change and are NOT covered by
+the MIT license of this repository. The added lines (marked "+") are
+Copyright (c) 2026 Charles KWON OhJun <charleskwonohjun@gmail.com>, MIT.
+
+Adds config key  home.timeseries_ignore_failure  (bool, default false).
+
+When true, a failed "fine" Z-home (bad_hes_waveforms after
+home.timeseries_retries attempts) no longer aborts the job: the activity
+logs a warning and keeps the coarse-home result, exactly what the firmware
+does when do_fine_home=False. Z18 units with a worn/noisy Z HES sensor
+otherwise fail every home/print start.
+
+Target: /usr/lib/python3.4/site-packages/kaiten/activities/zhomeactivity.py
+        (MakerBot Replicator Z18 firmware 2.6.3.736)
+
+--- a/usr/lib/python3.4/site-packages/kaiten/activities/zhomeactivity.py
++++ b/usr/lib/python3.4/site-packages/kaiten/activities/zhomeactivity.py
+@@ -285,6 +285,13 @@
+         retries = 0
+         while True:
+             if retries == max_retries:
++                # z18web patch: optionally fall back to the coarse home instead
++                # of failing (same result as do_fine_home=False; the z frame is
++                # unchanged since the coarse home, so no extra moves are needed)
++                if self._home_settings.get("timeseries_ignore_failure", False):
++                    self._log.warning("HOME: fine z-home failed {0} time(s), "
++                                      "ignoring and using coarse home".format(retries))
++                    return 0
+                 yield kaiten.error.bad_hes_waveforms
+                 return
+             elif retries > 0:

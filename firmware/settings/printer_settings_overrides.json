@@ -1,0 +1,44 @@
+{
+  "_comment": "Deep-merged into /home/settings/printer_settings.json by apply_settings.py via the set_config RPC. Survives reboots and firmware updates (lives in /home). Remove a key from the printer with z18ctl rpc set_config if you change your mind.",
+
+  "extruder_profiles": {
+    "mk13": {
+      "materials": {
+        "pla": {
+          "toolheads": {
+            "bronx": {
+              "heater": {
+                "print_temperature_default": 200,
+                "wait_for_target_timeout": 10
+              }
+            }
+          }
+        }
+      }
+    },
+    "mk13_impla": {
+      "materials": {
+        "im-pla": {
+          "toolheads": {
+            "bronx": {
+              "heater": {
+                "print_temperature_default": 200,
+                "wait_for_target_timeout": 10
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "home": {
+    "timeseries_retries": 1,
+    "timeseries_ignore_failure": true
+  },
+
+  "lights": {
+    "chamber_on": false,
+    "knob_on": false
+  }
+}

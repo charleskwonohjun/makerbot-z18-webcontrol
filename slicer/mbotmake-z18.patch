@@ -1,0 +1,100 @@
+mbotmake: add MakerBot Replicator Z18 support (+ run on Python < 3.10)
+
+Upstream: https://github.com/charely6/mbotmake  (GPL-3.0)
+This patch is a modification of that GPL-3.0 program and is therefore
+licensed under GPL-3.0 as well -- it is NOT covered by the MIT license of
+the rest of this repository.
+
+Changes:
+ * MachineType.Z18 + metaJsonZ18(): bot_type "z18_6", start position
+   (145.5, 130, 0.2) taken from a real Z18 .makerbot produced by MakerBot Print.
+ * "-Z18" command-line flag.
+ * `match` statements -> if/elif so the script runs on the stock macOS
+   Python 3.9 (match needs 3.10+).
+
+Apply:  curl -LO https://raw.githubusercontent.com/charely6/mbotmake/master/mbotmake
+        patch mbotmake < mbotmake-z18.patch
+Use:    python3 mbotmake -Z18 -SmartExtPlus model.gcode   ->  model.makerbot
+
+--- a/mbotmake
++++ b/mbotmake
+@@ -385,6 +385,7 @@
+     REPLICATORPlUS = 2
+     REPLICATORMINI = 3
+     REPLICATORMINIPLUS = 4
++    Z18 = 5
+ 
+ 
+ class ExtruderType(Enum):
+@@ -464,32 +465,42 @@
+     meta['tool_type'] = "mk13_experimental"
+     meta['tool_types'] = ["mk13_experimental"]
+     meta['miracle_config']['_extruders'] = ["mk13_experimental"]
++
++    return meta
++
+ 
++def metaJsonZ18(meta):
++    '''Update botType for Replicator Z18 (values from a real Z18 .makerbot sample)'''
++    meta['bot_type'] = "z18_6"
++    meta['miracle_config']['_bot'] = "z18_6"
++    meta['miracle_config']['gaggles']['default']['startPosition']['x'] = 145.5
++    meta['miracle_config']['gaggles']['default']['startPosition']['y'] = 130
++    meta['miracle_config']['gaggles']['default']['startPosition']['z'] = 0.2
+     return meta
+ 
+ 
+ def generateMetajson(temp, vardict, machinetype, extrudertype):
+     meta = json.loads(METAJSON)
+ 
+-    match machinetype:
+-        case MachineType.REPLICATOR5:
+-            meta = metaJson5th(meta)
+-        case MachineType.REPLICATORPlUS:
+-            meta = metaJsonPlus(meta)
+-        case MachineType.REPLICATORMINI:
+-            meta = metaJsonMini(meta)
+-        case MachineType.REPLICATORMINIPLUS:
+-            meta = metaJsonMiniPlus(meta)
++    if machinetype == MachineType.REPLICATOR5:
++        meta = metaJson5th(meta)
++    elif machinetype == MachineType.REPLICATORPlUS:
++        meta = metaJsonPlus(meta)
++    elif machinetype == MachineType.REPLICATORMINI:
++        meta = metaJsonMini(meta)
++    elif machinetype == MachineType.REPLICATORMINIPLUS:
++        meta = metaJsonMiniPlus(meta)
++    elif machinetype == MachineType.Z18:
++        meta = metaJsonZ18(meta)
+ 
+-    match extrudertype:
+-        case ExtruderType.SMARTEXTRUDER:
+-            meta = metaJsonSmartExtruder(meta)
+-        case ExtruderType.SMARTEXTRUDERPLUS:
+-            meta = metaJsonSmartExtruderPlus(meta)
+-        case ExtruderType.TOUGHEXTRUDER:
+-            meta = metaJsonToughSmartExtruderPlus(meta)
+-        case ExtruderType.EXPERIMENTALEXTRUDER:
+-            meta = metaJsonExperimentalExtruderPlus(meta)
++    if extrudertype == ExtruderType.SMARTEXTRUDER:
++        meta = metaJsonSmartExtruder(meta)
++    elif extrudertype == ExtruderType.SMARTEXTRUDERPLUS:
++        meta = metaJsonSmartExtruderPlus(meta)
++    elif extrudertype == ExtruderType.TOUGHEXTRUDER:
++        meta = metaJsonToughSmartExtruderPlus(meta)
++    elif extrudertype == ExtruderType.EXPERIMENTALEXTRUDER:
++        meta = metaJsonExperimentalExtruderPlus(meta)
+ 
+     meta['bounding_box'] = vardict['bounding_box']
+ 
+@@ -879,6 +890,10 @@
+                 machinetype = MachineType.REPLICATORMINI
+                 print("Mini5")
+                 continue
++            if "-Z18" in gcode:
++                machinetype = MachineType.Z18
++                print("Z18")
++                continue
+             if "-Rep5" in gcode:
+                 machinetype = MachineType.REPLICATOR5
+                 print("Rep5")

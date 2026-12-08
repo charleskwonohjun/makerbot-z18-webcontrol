@@ -1,0 +1,29 @@
+# --- secrets: never commit ---
+z18_key
+z18_key.pub
+z18_local_code.json
+*.pem
+id_*
+firmware/ssh/mods/etc/mb_authorized_keys
+
+# --- large binaries / printer dumps ---
+*.zip
+*.makerbot
+rootfs
+uImage
+hash
+signature
+web/_upload_*
+*.jpg
+*.png
+
+# --- python ---
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# --- editors / OS ---
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,17 @@
+# Patch for /etc/sshd_config of MakerBot Replicator Z18 firmware 2.6.3.736.
+# The original file and the context lines below are Copyright (c) MakerBot
+# Industries, LLC (and OpenSSH contributors for the stock config text); they
+# are not covered by this repository's MIT license. The added line is
+# Copyright (c) 2026 Charles KWON OhJun <charleskwonohjun@gmail.com>, MIT.
+#
+# Applied by build_ssh_firmware.sh (sed). Shown here for reference.
+# Stock firmware 2.6.3.736 /etc/sshd_config only lists the RSA host key;
+# the modified S50sshd also generates an ECDSA key, so sshd must load it.
+--- a/etc/sshd_config
++++ b/etc/sshd_config
+@@
+ # HostKeys for protocol version 2
+ HostKey /var/ssh/ssh_host_rsa_key
++HostKey /var/ssh/ssh_host_ecdsa_key
+ #HostKey /etc/ssh_host_dsa_key
+ #HostKey /etc/ssh_host_ecdsa_key

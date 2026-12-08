@@ -1,0 +1,1 @@
+{"bundle_id": "MakerBotZ18_custom", "bundle_type": "printer config bundle", "filament_config": ["filament/MakerBotZ18 PLA.json"], "printer_config": ["printer/MakerBotZ18.json"], "printer_preset_name": "MakerBotZ18", "process_config": ["process/MakerBotZ18 SmartExtPlus.json"], "user_id": "", "user_name": "", "version": "2.0.0"}

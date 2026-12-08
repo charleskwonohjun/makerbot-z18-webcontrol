@@ -1,0 +1,79 @@
+#!/bin/sh
+#
+# Based on /etc/init.d/S50sshd from the MakerBot Replicator Z18 firmware
+# 2.6.3.736 (birdwing).  Original file Copyright (c) MakerBot Industries, LLC.
+# All rights reserved.  The original is NOT covered by the MIT license; only
+# the modifications are.
+#
+# Modifications Copyright (c) 2026 Charles KWON OhJun <charleskwonohjun@gmail.com>
+# SPDX-License-Identifier: MIT
+#
+# sshd -- start the OpenSSH daemon at boot (modified for the Z18 SSH firmware).
+#
+# Differences from the stock MakerBot S50sshd:
+#   * the stock script exits early unless /var/ssh/authorized_keys exists, so
+#     sshd never runs on an untouched printer.  This version seeds that file
+#     from /etc/mb_authorized_keys (baked into the rootfs by
+#     build_ssh_firmware.sh) on every boot, so a key is always present;
+#   * an ECDSA host key is generated in addition to RSA, matching the extra
+#     HostKey line added to /etc/sshd_config;
+#   * everything else (start/stop/restart, lock file) is unchanged.
+# Runs under BusyBox ash: keep it POSIX sh.
+#
+
+# Seed the persistent authorized_keys from the copy baked into the rootfs.
+# /var survives firmware updates, /etc does not, hence the copy on every boot.
+mkdir -p /var/ssh
+if [ -f /etc/mb_authorized_keys ]; then
+	if ! cmp -s /etc/mb_authorized_keys /var/ssh/authorized_keys 2>/dev/null; then
+		cp /etc/mb_authorized_keys /var/ssh/authorized_keys
+	fi
+fi
+chmod 600 /var/ssh/authorized_keys 2>/dev/null
+
+# Without ssh-keygen there is no way to create host keys; bail out quietly.
+[ -f /usr/bin/ssh-keygen ] || exit 0
+
+# Host keys: generated once, kept in /var/ssh so the fingerprint is stable.
+if [ ! -f /var/ssh/ssh_host_rsa_key ] ; then
+	echo "Generating RSA host key..."
+	/usr/bin/ssh-keygen -t rsa -f /var/ssh/ssh_host_rsa_key -C '' -N ''
+fi
+if [ ! -f /var/ssh/ssh_host_ecdsa_key ] ; then
+	echo "Generating ECDSA host key..."
+	/usr/bin/ssh-keygen -t ecdsa -f /var/ssh/ssh_host_ecdsa_key -C '' -N ''
+fi
+
+start() {
+	echo -n "Starting sshd: "
+	/usr/sbin/sshd
+	touch /var/lock/sshd
+	echo "OK"
+}
+stop() {
+	echo -n "Stopping sshd: "
+	killall sshd
+	rm -f /var/lock/sshd
+	echo "OK"
+}
+restart() {
+	stop
+	start
+}
+
+case "$1" in
+  start)
+	start
+	;;
+  stop)
+	stop
+	;;
+  restart|reload)
+	restart
+	;;
+  *)
+	echo "Usage: $0 {start|stop|restart}"
+	exit 1
+esac
+
+exit $?
